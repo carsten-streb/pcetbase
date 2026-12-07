@@ -2,6 +2,11 @@
 
 ## Unreleased (toward v1.8)
 
+### Manuscript figures at body-text size (CR-2026-12-07-figure-fonts, board H177)
+- `scripts/figures/`: all four figures drawn at the 16.0 cm print width; panel titles 10 pt, axis labels 9 pt, other text 8 pt (none below 7 pt). Fig 5 (fig6.py) panels stacked, couple names as y tick labels; Fig 2 and Fig 6 without figure titles. SVG output byte-reproducible (fixed hash salt, no date). Repo-copy provenance line 7 pt.
+- New render set `figures/manuscript-v1.7-r2/` from release v1.7 data (no data change; every data label, count and ID equals `figures/manuscript-v1.7/`). `figures/` (release set) and `figures/manuscript-v1.7/` unchanged.
+- `test_figures.py` (CI): width 16.0 cm, height ≤ 22.0 cm, no visible text below 7.0 pt.
+
 ### v1.7 DOI references (board H150 step C)
 - Version DOI 10.5281/zenodo.24563718 (Zenodo, 2026-11-26) in the footer citation line, README, CITATION.cff (top-level doi; `identifiers` lists the concept and the version DOI), `figures/manuscript-v1.7/README.md` and the build.py RELEASE stamp; release code hash updated for the footer change; tag v1.7 @ 9da7637. No data change; figures unchanged (they carry no DOI).
 - `check_release.py` check 3 (review-pr-83 N7, board H162 a): a version DOI from the DOI chain is accepted only for its own version, also when it sits in build.py RELEASE; RELEASE doi itself is checked the same way. The v1.7 DOI joins the chain. `test_release.py`: 18 cases.

@@ -26,6 +26,10 @@ jobs:
           pip install cffconvert==2.0.0
           python check_release.py --strict
           python test_release.py
+      - name: Manuscript figure font check (CR-2026-12-07-figure-fonts; width 16.0 cm, no text below 7.0 pt)
+        run: |
+          pip install matplotlib==3.11.2
+          python test_figures.py
       - name: Rebuild and check committed artifacts are current
         run: |
           python build.py

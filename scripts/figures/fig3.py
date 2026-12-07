@@ -3,7 +3,8 @@ pKa-dependence panel, named case boxes (CR-2026-11-14-manuscript-figures F-2).
 Case boxes use the status-doc numbering 1, 3, 5, 6b (writer decision H96)."""
 import statistics
 import matplotlib.pyplot as plt
-from figcommon import load_rows, load_analysis, CLASS_COLORS, provenance, save, display_name, is_bounded, off_ladder
+from figcommon import (load_rows, load_analysis, CLASS_COLORS, provenance, save, display_name,
+                       is_bounded, off_ladder, PRINT_W, FS_TITLE, FS_TEXT)
 
 CASES = [  # writer-final case boxes: status-doc cases 1, 3, 5, 6b (labels per CR-2026-11-16-figure-labels-pom)
     ("Case 1 · Hess error", "[Fe(H$_2$O)$_6$]$^{2{+}}$: printed Hess E° does not close (Δ ≈ 0.09 V)"),
@@ -27,8 +28,10 @@ def main():
         v = float(a["eq18_residual_kcal"])
         (prim if meta[a["entry_id"]]["doi"] else revw).append(v)
 
-    fig = plt.figure(figsize=(7.08, 6.6))
-    gs = fig.add_gridspec(3, 2, height_ratios=(1.1, 1, 0.62), hspace=0.55, wspace=0.3)
+    fig = plt.figure(figsize=(PRINT_W, 8.4))
+    # bottom row: the four case boxes in one full-width column at 8 pt (CR-2026-12-07-figure-fonts 4)
+    gs = fig.add_gridspec(3, 2, height_ratios=(1, 1, 0.82), hspace=0.55, wspace=0.42,
+                          left=0.11, right=0.985, top=0.965, bottom=0.02)
     ax_a = fig.add_subplot(gs[0, 0]); ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[1, 0]); ax_d = fig.add_subplot(gs[1, 1])
 
@@ -36,7 +39,9 @@ def main():
     ax_a.hist(revw, bins=bins, color="0.6", alpha=0.7, label=f"review-tabulated (n={len(revw)})")
     ax_a.hist(prim, bins=bins, color="#e34948", alpha=0.7, label=f"primary/recomputed (n={len(prim)})")
     ax_a.set_xlabel("eq 1 residual (kcal mol$^{-1}$)"); ax_a.set_ylabel("entries")
-    ax_a.legend(fontsize=6, frameon=False); ax_a.set_title("(a) closure residuals", fontsize=8, loc="left")
+    ax_a.set_ylim(0, ax_a.get_ylim()[1] * 1.45)  # headroom: the 8 pt legend sits above the bars
+    ax_a.legend(fontsize=FS_TEXT, frameon=False, loc="upper left", borderaxespad=0.3)
+    ax_a.set_title("(a) closure residuals", fontsize=FS_TITLE, loc="left")
 
     by_solv = {}
     for a in ana:
@@ -44,8 +49,9 @@ def main():
             by_solv.setdefault(a["solvent"], []).append(float(a["eq18_residual_kcal"]))
     solvs = [s for s, v in sorted(by_solv.items(), key=lambda kv: -len(kv[1])) if len(v) >= 5]
     ax_b.bar(range(len(solvs)), [statistics.pstdev(by_solv[s]) for s in solvs], color="0.45")
-    ax_b.set_xticks(range(len(solvs)), [display_name(s) for s in solvs], rotation=45, ha="right", fontsize=6)
-    ax_b.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_b.set_title("(b) by solvent (n ≥ 5)", fontsize=8, loc="left")
+    ax_b.set_xticks(range(len(solvs)), [display_name(s) for s in solvs], rotation=45, ha="right",
+                    rotation_mode="anchor", fontsize=FS_TEXT)
+    ax_b.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_b.set_title("(b) by solvent (n ≥ 5)", fontsize=FS_TITLE, loc="left")
 
     by_cls = {}
     for a in ana:
@@ -54,8 +60,8 @@ def main():
     clss = [c for c, v in sorted(by_cls.items(), key=lambda kv: -len(kv[1])) if len(v) >= 5]
     ax_c.bar(range(len(clss)), [statistics.pstdev(by_cls[c]) for c in clss],
              color=[CLASS_COLORS.get(c, "0.45") if c == "pom" else "0.6" for c in clss])
-    ax_c.set_xticks(range(len(clss)), clss, rotation=45, ha="right", fontsize=6)
-    ax_c.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_c.set_title("(c) by class (POM highlighted)", fontsize=8, loc="left")
+    ax_c.set_xticks(range(len(clss)), clss, rotation=45, ha="right", rotation_mode="anchor", fontsize=FS_TEXT)
+    ax_c.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_c.set_title("(c) by class (POM highlighted)", fontsize=FS_TITLE, loc="left")
 
     # (d) eq 2 (Bordwell) residual vs pKa for TMH hyd/OCP rows: the 1.364 vs 1.37 factor
     # (selection computed from the data; expect n = 34 at the v1.5 tag)
@@ -73,20 +79,23 @@ def main():
     ax_d.axhline(0, color="0.8", lw=0.6)
     ax_d.set_xlabel("pK$_a$(XH)"); ax_d.set_ylabel("eq 2 residual (kcal mol$^{-1}$)")
     ax_d.text(0.03, 0.95, "line: 0.006·pK$_a$\n1.364 (hydricity) vs 1.37 (Bordwell) factor",
-              transform=ax_d.transAxes, fontsize=5.5, va="top")
-    ax_d.set_title(f"(d) hyd/OCP pK$_a$ dependence (n = {len(pts)})", fontsize=8, loc="left")
+              transform=ax_d.transAxes, fontsize=FS_TEXT, va="top")
+    ax_d.set_ylim(ax_d.get_ylim()[0], ax_d.get_ylim()[1] * 1.3)  # headroom for the 8 pt note
+    # starts above the y-axis label so the 10 pt title ends inside the figure
+    ax_d.set_title(f"(d) hyd/OCP pK$_a$ dependence (n = {len(pts)})", fontsize=FS_TITLE, loc="left", x=-0.17)
     mean_res = statistics.mean(ys) if ys else float("nan")
     dev = [abs(y - 0.006 * x) for x, y in pts]
     print(f"panel d: n = {len(pts)}, mean residual {mean_res:+.2f}, max |res - 0.006 pKa| = {max(dev):.3f}" if pts else "panel d empty")
 
     # (e) named audit cases, spanning the bottom row
     ax_e = fig.add_subplot(gs[2, :]); ax_e.axis("off")
-    for i, (title, body) in enumerate(CASES):
-        x = 0.0 if i % 2 == 0 else 0.52
-        y = 1.0 if i < 2 else 0.42
-        ax_e.text(x, y, title, fontsize=6.5, fontweight="bold", va="top")
-        ax_e.text(x, y - 0.14, body, fontsize=6, va="top", wrap=True)
-    ax_e.set_title("(e) named audit cases", fontsize=8, loc="left")
+    # one column, full width; title in bold, then the box text (same wording and line breaks)
+    y = 0.98
+    for title, body in CASES:
+        ax_e.text(0.0, y, title, fontsize=FS_TEXT, fontweight="bold", va="top", transform=ax_e.transAxes)
+        ax_e.text(0.0, y - 0.075, body, fontsize=FS_TEXT, va="top", linespacing=1.3, transform=ax_e.transAxes)
+        y -= 0.20 + 0.075 * body.count("\n")
+    ax_e.set_title("(e) named audit cases", fontsize=FS_TITLE, loc="left")
 
     n18 = len(prim) + len(revw)
     all18 = prim + revw

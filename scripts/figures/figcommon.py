@@ -3,6 +3,7 @@
 Run from anywhere: paths resolve relative to the repo root. Each figX.py writes
 figures/figX.svg and figures/figX.png (600 dpi) with a margin provenance line
 (git tag/commit + script path) that the writer drops at final composition.
+Figures are drawn at the 16.0 cm print width (CR-2026-12-07-figure-fonts).
 """
 import csv, logging, os, subprocess
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
@@ -12,12 +13,24 @@ import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-OUT  = os.path.join(ROOT, "figures")
+# PCETBASE_FIG_OUT (repo-relative) redirects the output, e.g. figures/manuscript-v1.7-r2
+OUT  = os.path.join(ROOT, os.environ.get("PCETBASE_FIG_OUT", "figures"))
+
+# CR-2026-12-07-figure-fonts: every figure is drawn at its print width, 16.0 cm, so the
+# font size in the script is the printed size: panel titles 10 pt, axis labels 9 pt,
+# ticks, legends, annotations and data labels 8 pt, nothing below MIN_PT (test_figures.py).
+PRINT_W = 16.0 / 2.54   # in
+MAX_H   = 22.0 / 2.54   # in
+MIN_PT  = 7.0
+FS_TITLE, FS_LABEL, FS_TEXT = 10, 9, 8
 
 # Arial per spec; Liberation Sans is the metric-compatible fallback on Linux/CI.
 plt.rcParams.update({
     "font.family": ["Arial", "Liberation Sans", "DejaVu Sans"],
-    "font.size": 8, "axes.linewidth": 0.8, "svg.fonttype": "none",
+    "font.size": FS_TEXT, "axes.linewidth": 0.8, "svg.fonttype": "none",
+    "axes.titlesize": FS_TITLE, "axes.labelsize": FS_LABEL,
+    "xtick.labelsize": FS_TEXT, "ytick.labelsize": FS_TEXT, "legend.fontsize": FS_TEXT,
+    "svg.hashsalt": "pcetbase",  # stable element IDs: a re-render gives a byte-identical SVG
 })
 # mathtext (formula labels, units) in the same sans face as the text
 from matplotlib import font_manager as _fm
@@ -114,13 +127,17 @@ def provenance(fig, script):
     if os.environ.get("PCETBASE_FIG_FOOTER", "1") == "0":
         return
     fig.text(0.005, 0.005, f"PCETbase {git_ref()} · {script} · drop at composition",
-             fontsize=5, color="0.45", ha="left", va="bottom")
+             fontsize=MIN_PT, color="0.45", ha="left", va="bottom")
+
+SAVE_HOOK = None  # test_figures.py sets a callable(fig, name) to inspect figures without writing
 
 def save(fig, name):
+    if SAVE_HOOK is not None:
+        return SAVE_HOOK(fig, name)
     os.makedirs(OUT, exist_ok=True)
-    fig.savefig(os.path.join(OUT, name + ".svg"))
+    fig.savefig(os.path.join(OUT, name + ".svg"), metadata={"Date": None})
     fig.savefig(os.path.join(OUT, name + ".png"), dpi=600)
-    print("wrote figures/%s.svg + .png" % name)
+    print("wrote %s/%s.svg + .png" % (os.path.relpath(OUT, ROOT), name))
 
 # --- display names for manuscript figures (CR-2026-11-16-figure-labels-pom) ---
 # Stored compound names stay as they are; figures show the manuscript notation:

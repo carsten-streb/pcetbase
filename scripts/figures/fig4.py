@@ -3,7 +3,7 @@ by class, MeCN + H2O; separate strip for effective ox/base + red/acid pairs.
 Bin parameters adjustable by the 5.3 analysis MC (claude/analysis-brief-5-3.md)."""
 import matplotlib.pyplot as plt
 from figcommon import (load_rows, recommended_per_couple, CLASS_COLORS, CLASS_LABELS,
-                       provenance, save, is_bounded, off_ladder)
+                       provenance, save, is_bounded, off_ladder, PRINT_W, FS_TITLE, FS_TEXT)
 
 BIN_LO, BIN_HI, BIN_W = 5, 110, 5  # BIN_LO 20 -> 5 (CR-2026-11-14-manuscript-figures F-3)
 
@@ -13,7 +13,7 @@ def main():
     print(f"no-ladder rows excluded from counts and windows (EP-09): {len(nl)} ({', '.join(nl)})")
     rows = [r for r in rows if not off_ladder(r)]
     bins = list(range(BIN_LO, BIN_HI + BIN_W, BIN_W))
-    fig, axes = plt.subplots(2, 1, figsize=(7.08, 5.0), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(PRINT_W, 6.6), sharex=True)
     for ax, sv in zip(axes, ["MeCN", "H2O"]):
         sub = [r for r in rows if r["solvent"] == sv and BIN_LO <= r["_bdfe"] <= BIN_HI]
         pairs = [r for r in sub if r["_cls"] == "pair" or "ox-base" in r["flags"] or "red-acid" in r["flags"]]
@@ -48,7 +48,7 @@ def main():
             ax.plot([x0, x0, x1, x1], [ybr - ymax0 * 0.04, ybr, ybr, ybr - ymax0 * 0.04],
                     color="0.25", lw=0.8, clip_on=False)
             ax.text((x0 + x1) / 2, ybr + ymax0 * 0.03, f"{x0:.1f}–{x1:.1f}",
-                    fontsize=5.5, ha="center", va="bottom", color="0.25")
+                    fontsize=FS_TEXT, ha="center", va="bottom", color="0.25")
             print(f"bracket {sv}: {x0:.1f} ({loE['entry_id']}) – {x1:.1f} ({hiE['entry_id']})")
             inside = [r for r in est if x0 < r["_bdfe"] < x1]
             if inside:
@@ -60,22 +60,23 @@ def main():
                 ax.axvspan(bx0, bx1, ymax=ytop, facecolor="none", edgecolor="0.45",
                            hatch="////", lw=0.4, zorder=0)
                 ax.text(bx1 + 0.8, ymax0 * 0.45, "estimated\nlegs only",
-                        fontsize=5, ha="left", va="center", color="0.35")
+                        fontsize=FS_TEXT, ha="left", va="center", color="0.35")
         # effective-pair strip above the stacks
         ymax = max(bottom + [1]) * 1.15
         for r in pairs:
             ax.plot(r["_bdfe"], ymax, marker="v", ms=4, color=CLASS_COLORS["pair"],
                     mec="white", mew=0.3, clip_on=False)
-        ax.text(0.995, 0.97, f"{sv} · {len(discrete)} couples + {len(pairs)} effective pairs (▼, BDFE_eff tunable)",
-                transform=ax.transAxes, fontsize=6.5, ha="right", va="top")
+        # panel header as the panel title (10 pt), above the pair strip
+        ax.set_title(f"{sv} · {len(discrete)} couples + {len(pairs)} effective pairs (▼, BDFE_eff tunable)",
+                     fontsize=FS_TITLE, loc="left")
         ax.set_ylabel("★ couples / bin"); ax.set_ylim(0, ymax * 1.12)
     axes[1].set_xlabel("BDFE (kcal mol$^{-1}$)"); axes[1].set_xlim(BIN_LO, BIN_HI)
     h, l = axes[0].get_legend_handles_labels()
     # legend below the axes: inside the H2O panel it covered the hatched band (B3)
-    fig.legend(h, l, fontsize=5.5, ncol=5, frameon=False, loc="lower center",
-               bbox_to_anchor=(0.5, 0.0))
-    fig.suptitle("Reagent-space coverage (recommended couples; brackets = windows ≥ 5 kcal/mol between well-characterized couples)", fontsize=8.5)
-    fig.tight_layout(rect=(0, 0.07, 1, 0.97))
+    fig.legend(h, l, fontsize=FS_TEXT, ncol=3, frameon=False, loc="lower center",
+               bbox_to_anchor=(0.5, 0.0), handlelength=1.2, columnspacing=1.2)
+    # no suptitle: the caption carries the title and the bracket definition (CR-2026-12-07-figure-fonts 2)
+    fig.tight_layout(rect=(0, 0.12, 1, 1), h_pad=1.2)
     provenance(fig, "scripts/figures/fig4.py")
     save(fig, "fig4")
 

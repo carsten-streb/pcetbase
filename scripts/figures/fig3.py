@@ -1,17 +1,12 @@
-"""Fig 3 - audit: eq 18 residual histogram, sigma by solvent/class, eq 10
-pKa-dependence panel, named case boxes (CR-2026-11-14-manuscript-figures F-2).
-Case boxes use the status-doc numbering 1, 3, 5, 6b (writer decision H96)."""
+"""Fig 3 (manuscript Fig 4) - audit: eq 18 residual histogram, sigma by solvent/class, eq 10
+pKa-dependence panel (CR-2026-11-14-manuscript-figures F-2). The named case boxes (old panel e)
+and the POM highlight in panel c were removed for the manuscript set r3
+(CR-2026-12-08-figures-r3, board H181): the cases are in SI Table S1a."""
 import statistics
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from figcommon import (load_rows, load_analysis, CLASS_COLORS, provenance, save, display_name,
                        is_bounded, off_ladder, PRINT_W, FS_TITLE, FS_TEXT)
-
-CASES = [  # writer-final case boxes: status-doc cases 1, 3, 5, 6b (labels per CR-2026-11-16-figure-labels-pom)
-    ("Case 1 · Hess error", "[Fe(H$_2$O)$_6$]$^{2{+}}$: printed Hess E° does not close (Δ ≈ 0.09 V)"),
-    ("Case 3 · transcription swap", "CO$_2$/CH$_4$: MeCN and DMF BDFE values exactly swapped vs their E°"),
-    ("Case 5 · closure failure", "Shiels 2024: printed 63.8 kcal mol$^{-1}$ recomputes to 63.3 kcal mol$^{-1}$;\nciting paper propagates misquotes"),
-    ("Case 6b · constants obsolescence", "H[PV$_2$W$_{10}$O$_{40}$]$^{5{-}}$: published BDFE on the pre-correction\n$C_\\mathrm{G}$ (75.4 kcal mol$^{-1}$) recomputes to 70.6 kcal mol$^{-1}$ (Δ 4.8 kcal mol$^{-1}$)"),
-]
 
 def main():
     meta = {r["entry_id"]: r for r in load_rows()}
@@ -28,10 +23,10 @@ def main():
         v = float(a["eq18_residual_kcal"])
         (prim if meta[a["entry_id"]]["doi"] else revw).append(v)
 
-    fig = plt.figure(figsize=(PRINT_W, 8.4))
-    # bottom row: the four case boxes in one full-width column at 8 pt (CR-2026-12-07-figure-fonts 4)
-    gs = fig.add_gridspec(3, 2, height_ratios=(1, 1, 0.82), hspace=0.55, wspace=0.42,
-                          left=0.11, right=0.985, top=0.965, bottom=0.02)
+    # two rows of two panels; the case-box row (old panel e) is gone (CR-2026-12-08-figures-r3)
+    fig = plt.figure(figsize=(PRINT_W, 5.9))
+    gs = fig.add_gridspec(2, 2, hspace=0.62, wspace=0.42,
+                          left=0.11, right=0.985, top=0.95, bottom=0.135)
     ax_a = fig.add_subplot(gs[0, 0]); ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[1, 0]); ax_d = fig.add_subplot(gs[1, 1])
 
@@ -59,9 +54,11 @@ def main():
             by_cls.setdefault(meta[a["entry_id"]]["_cls"], []).append(float(a["eq18_residual_kcal"]))
     clss = [c for c, v in sorted(by_cls.items(), key=lambda kv: -len(kv[1])) if len(v) >= 5]
     ax_c.bar(range(len(clss)), [statistics.pstdev(by_cls[c]) for c in clss],
-             color=[CLASS_COLORS.get(c, "0.45") if c == "pom" else "0.6" for c in clss])
+             color="0.45")  # one colour for all classes (no POM highlight, CR-2026-12-08-figures-r3)
     ax_c.set_xticks(range(len(clss)), clss, rotation=45, ha="right", rotation_mode="anchor", fontsize=FS_TEXT)
-    ax_c.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_c.set_title("(c) by class (POM highlighted)", fontsize=FS_TITLE, loc="left")
+    ax_c.set_ylabel("σ(eq 1 residual) (kcal mol$^{-1}$)"); ax_c.set_title("(c) by class", fontsize=FS_TITLE, loc="left")
+    # ticks every 0.05 kcal/mol with 2 decimals, as panel b (H180 N3)
+    ax_c.yaxis.set_major_locator(MultipleLocator(0.05)); ax_c.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
 
     # (d) eq 2 (Bordwell) residual vs pKa for TMH hyd/OCP rows: the 1.364 vs 1.37 factor
     # (selection computed from the data; expect n = 34 at the v1.5 tag)
@@ -86,16 +83,6 @@ def main():
     mean_res = statistics.mean(ys) if ys else float("nan")
     dev = [abs(y - 0.006 * x) for x, y in pts]
     print(f"panel d: n = {len(pts)}, mean residual {mean_res:+.2f}, max |res - 0.006 pKa| = {max(dev):.3f}" if pts else "panel d empty")
-
-    # (e) named audit cases, spanning the bottom row
-    ax_e = fig.add_subplot(gs[2, :]); ax_e.axis("off")
-    # one column, full width; title in bold, then the box text (same wording and line breaks)
-    y = 0.98
-    for title, body in CASES:
-        ax_e.text(0.0, y, title, fontsize=FS_TEXT, fontweight="bold", va="top", transform=ax_e.transAxes)
-        ax_e.text(0.0, y - 0.075, body, fontsize=FS_TEXT, va="top", linespacing=1.3, transform=ax_e.transAxes)
-        y -= 0.20 + 0.075 * body.count("\n")
-    ax_e.set_title("(e) named audit cases", fontsize=FS_TITLE, loc="left")
 
     n18 = len(prim) + len(revw)
     all18 = prim + revw

@@ -6,7 +6,9 @@ CR-2026-12-07-figure-fonts (board H177) with
 
     PCETBASE_FIG_FOOTER=0 PCETBASE_FIG_OUT=figures/manuscript-v1.7-r2 python scripts/figures/render_all.py
 
-The PNG (600 dpi) and SVG files re-render byte for byte. `figures/manuscript-v1.7/` and the
+The PNG (600 dpi) and SVG files re-render byte for byte at merge commit 2d2e33e (since the r3
+change, CR-2026-12-08-figures-r3, fig3.py and fig6.py render the r3 layout; see
+`figures/manuscript-v1.7-r3/`). `figures/manuscript-v1.7/` and the
 release figure set in `figures/` stay as they were.
 
 Script names keep the old numbers: fig2.py = manuscript Fig 2, fig3.py = Fig 4,

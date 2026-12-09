@@ -43,8 +43,9 @@ Every data label, count and ID in the kept panels equals r2 (text strings of the
 - Fig 4 (fig3.py): panel e (named audit cases 1, 3, 5, 6b) removed; the cases are in SI
   Table S1a. Panel c: all classes in one grey (no POM highlight); title "(c) by class".
   Panel c y ticks every 0.05 kcal/mol with 2 decimals, as panel b (H180 N3). Panel d y ticks
-  now 0.0 to 0.4 kcal/mol at one decimal (taller panel, other tick spacing; no plotted value
-  changed). Panels a to d keep their letters.
+  now 0.0 to 0.4 kcal/mol at one decimal (shorter panel, 4.7 cm instead of 5.2 cm, so matplotlib
+  picks a wider tick spacing; no plotted value changed). Panel d therefore shows 1 decimal and
+  panels b and c show 2. Panels a to d keep their letters.
 - Fig 5 (fig6.py): only the former panel b (multi-member couples). Removed: panel a (POM
   region, MeCN), the H[PVW11O40]4− inset and the in-figure title "(b) multi-member couples
   (n = 14; grey = POM, ◆ = discordant)"; the caption carries it. No panel letter. Kept: couple

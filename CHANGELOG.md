@@ -2,6 +2,11 @@
 
 ## Unreleased (toward v1.8)
 
+### Manuscript figures r3 (CR-2026-12-08-figures-r3, board H181)
+- `scripts/figures/fig3.py` (manuscript Fig 4): panel e (named audit cases) removed, the cases are in SI Table S1a; panel c in one colour (no POM highlight), title "(c) by class", y ticks every 0.05 kcal/mol with 2 decimals (H180 N3); figure 15.0 cm tall.
+- `scripts/figures/fig6.py` (manuscript Fig 5): only the multi-member-couple panel; POM region panel, H[PVW11O40]4− inset and in-figure title removed; "equil" marker is a hexagon so the discordant diamond has no legend twin (H180 N5); TRIOL labels without nested scripts (H180 N2); figure 11.7 cm tall.
+- New render set `figures/manuscript-v1.7-r3/` from release v1.7 data (no data change): Figs 2 and 6 byte-identical to r2; every data label, count and ID in the kept panels of Figs 4 and 5 equals r2. The r2 set re-renders at merge commit 2d2e33e (note in its README). `figures/` (release set) unchanged.
+
 ### Manuscript figures at body-text size (CR-2026-12-07-figure-fonts, board H177)
 - `scripts/figures/`: all four figures drawn at the 16.0 cm print width; panel titles 10 pt, axis labels 9 pt, other text 8 pt (none below 7 pt). Fig 5 (fig6.py) panels stacked, couple names as y tick labels; Fig 2 and Fig 6 without figure titles. SVG output byte-reproducible (fixed hash salt, no date). Repo-copy provenance line 7 pt.
 - New render set `figures/manuscript-v1.7-r2/` from release v1.7 data (no data change; every data label, count and ID equals `figures/manuscript-v1.7/`). `figures/` (release set) and `figures/manuscript-v1.7/` unchanged.
